@@ -1,19 +1,19 @@
 package ru.mitriyf.jhider.utils.common;
 
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitScheduler;
 import ru.mitriyf.jhider.JHider;
+import ru.mitriyf.jhider.compat.abstraction.JHiderScheduler;
 import ru.mitriyf.jhider.utils.Utils;
 
 public class CommonUtils {
-    private final BukkitScheduler scheduler;
+    private final JHiderScheduler scheduler;
     private final JHider plugin;
     private final Utils utils;
 
     public CommonUtils(Utils utils, JHider plugin) {
         this.utils = utils;
         this.plugin = plugin;
-        scheduler = plugin.getServer().getScheduler();
+        scheduler = plugin.getJHiderScheduler();
     }
 
     public void broadcast(String message) {
@@ -24,6 +24,6 @@ public class CommonUtils {
     }
 
     public void dispatchConsole(String cmd) {
-        scheduler.runTaskLater(plugin, () -> plugin.getServer().dispatchCommand(plugin.getServer().getConsoleSender(), cmd), 0);
+        scheduler.runTaskLater(null, () -> plugin.getServer().dispatchCommand(plugin.getServer().getConsoleSender(), cmd), 0);
     }
 }

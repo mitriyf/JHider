@@ -1,9 +1,9 @@
 ###################################################################
-# JDevs                        v1.6                        JHider #
+# JDevs                        v1.7                        JHider #
 # JHider                                                    JDevs #
 ###################################################################
 
-version: 1.2
+version: 1.3
 
 # Control the messages.
 settings:
@@ -31,8 +31,6 @@ settings:
   supports:
     # Set true to make placeholders work in messages. The PlaceholderAPI plugin is required.
     placeholderAPI: false
-    # Set true to remove unnecessary messages. The JPirates plugin is required.
-    jPirates: false
   # Specify which worlds will be blocked for performing actions.
   worlds:
     # Specify the blocking type: WHITELIST, BLACKLIST

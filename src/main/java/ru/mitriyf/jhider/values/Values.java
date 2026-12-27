@@ -11,7 +11,6 @@ import ru.mitriyf.jhider.filter.world.WorldsList;
 import ru.mitriyf.jhider.filter.world.impl.AllowedWorlds;
 import ru.mitriyf.jhider.filter.world.impl.BlockedWorlds;
 import ru.mitriyf.jhider.listener.ListenerManager;
-import ru.mitriyf.jhider.listener.pass.JPiratesPassListener;
 import ru.mitriyf.jhider.listener.status.PlayerStatusListener;
 import ru.mitriyf.jhider.listener.unknown.UnknownCommandListener;
 import ru.mitriyf.jhider.listener.unknown.UnknownPreCommandListener;
@@ -50,7 +49,7 @@ public class Values {
     private final Pattern action_pattern = Pattern.compile("\\[(\\w+)] ?(.*)");
     private final Set<World> worldList = new HashSet<>();
     private boolean messageUnknown, messageJoin, messageQuit, messageDeath, messageRespawn, messageAchievement;
-    private boolean miniMessage, unknown, join, quit, death, fastDeath, placeholderAPI, jPirates, locale;
+    private boolean miniMessage, unknown, join, quit, death, fastDeath, placeholderAPI, locale;
     private boolean updaterEnabled = true, required = true, release = false;
     private ConfigurationSection settings;
     private FileConfiguration config;
@@ -92,7 +91,6 @@ public class Values {
         locale = settings.getBoolean("locales");
         ConfigurationSection supports = settings.getConfigurationSection("supports");
         placeholderAPI = supports.getBoolean("placeholderAPI");
-        jPirates = supports.getBoolean("jPirates");
         ConfigurationSection w = settings.getConfigurationSection("worlds");
         setupSettingsWorlds(w);
         if (placeholderAPI && plugin.getServer().getPluginManager().getPlugin("PlaceholderAPI") == null) {
@@ -130,11 +128,6 @@ public class Values {
                 HandlerList.unregisterAll(playerStatusListener);
                 listenerManager.setPlayerStatusListener(null);
             }
-        }
-        JPiratesPassListener jPiratesPassListener = listenerManager.getJPiratesPassListener();
-        if (playerStatusListener == null || (!jPirates && jPiratesPassListener != null)) {
-            HandlerList.unregisterAll(jPiratesPassListener);
-            listenerManager.setJPiratesPassListener(null);
         }
     }
 

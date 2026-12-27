@@ -25,6 +25,6 @@ public class WorldStatusListener implements Listener {
     }
 
     private void updateValues() {
-        plugin.getServer().getScheduler().runTaskLater(plugin, () -> plugin.getValues().setup(false), 5L);
+        plugin.getJHiderScheduler().runTaskLater(null, () -> plugin.getValues().setup(false), 5L);
     }
 }

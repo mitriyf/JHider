@@ -14,8 +14,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scheduler.BukkitScheduler;
 import ru.mitriyf.jhider.JHider;
+import ru.mitriyf.jhider.compat.abstraction.JHiderScheduler;
 import ru.mitriyf.jhider.utils.Utils;
 
 import java.io.ByteArrayOutputStream;
@@ -23,7 +23,7 @@ import java.io.DataOutputStream;
 import java.util.logging.Logger;
 
 public class ActionUtils {
-    private final BukkitScheduler scheduler;
+    private final JHiderScheduler scheduler;
     private final JHider plugin;
     private final Logger logger;
     private final Utils utils;
@@ -32,7 +32,7 @@ public class ActionUtils {
         this.utils = utils;
         this.plugin = plugin;
         logger = plugin.getLogger();
-        scheduler = plugin.getServer().getScheduler();
+        scheduler = utils.getScheduler();
     }
 
     public void playSound(Player p, String s) {
@@ -46,7 +46,7 @@ public class ActionUtils {
             Sound sound = Sound.valueOf(spl[0]);
             float volume = spl.length >= 2 ? utils.formatFloat(spl[1]) : 1.0F;
             float pitch = spl.length >= 3 ? utils.formatFloat(spl[2]) : 1.0F;
-            scheduler.runTaskLater(plugin, () -> p.playSound(p.getLocation(), sound, volume, pitch), later);
+            scheduler.runTaskLater(p, () -> p.playSound(p.getLocation(), sound, volume, pitch), later);
         } catch (Exception e) {
             logger.warning("Sound error: " + e);
         }
@@ -64,7 +64,7 @@ public class ActionUtils {
             int duration = spl.length >= 2 ? utils.formatInt(spl[1]) : 1;
             int amplifier = spl.length >= 3 ? utils.formatInt(spl[2]) : 1;
             PotionEffect effect = new PotionEffect(type, duration, amplifier);
-            scheduler.runTaskLater(plugin, () -> p.addPotionEffect(effect), later);
+            scheduler.runTaskLater(p, () -> p.addPotionEffect(effect), later);
         } catch (Exception e) {
             logger.warning("Effect error: " + e);
         }
@@ -89,7 +89,7 @@ public class ActionUtils {
             float yaw = spl.length >= 5 ? utils.formatFloat(spl[4]) : 180;
             float pitch = spl.length >= 6 ? utils.formatFloat(spl[5]) : 0;
             Location loc = new Location(w, x, y, z, yaw, pitch);
-            scheduler.runTaskLater(plugin, () -> p.teleport(loc), later);
+            scheduler.runTaskLater(p, () -> p.teleport(loc), later);
         } catch (Exception e) {
             logger.warning("Teleport error: " + e);
         }
@@ -111,7 +111,7 @@ public class ActionUtils {
             double addY = spl.length >= 6 ? utils.formatDouble(spl[5]) : 0;
             double addZ = spl.length == 7 ? utils.formatDouble(spl[6]) : 0;
             loc.add(addX, addY, addZ);
-            scheduler.runTaskLater(plugin, () -> p.getWorld().createExplosion(loc.getX(), loc.getY(), loc.getZ(), power, setFire, breakBlocks), later);
+            scheduler.runTaskLater(p, () -> p.getWorld().createExplosion(loc.getX(), loc.getY(), loc.getZ(), power, setFire, breakBlocks), later);
         } catch (Exception e) {
             logger.warning("Explosion error: " + e);
         }
@@ -176,11 +176,11 @@ public class ActionUtils {
             BarFlag flag = b.length == 6 ? BarFlag.valueOf(b[5].toUpperCase()) : null;
             boolean update = b[0].contains("%time%");
             String text = utils.formatString(b[0].replace("%time%", time + ""));
-            scheduler.runTask(plugin, () -> {
+            scheduler.runTask(p, () -> {
                 BossBar bossBar = flag == null ? plugin.getServer().createBossBar(text, color, style) : plugin.getServer().createBossBar(text, color, style, flag);
                 bossBar.addPlayer(p);
                 if (type.equalsIgnoreCase("stop")) {
-                    scheduler.runTaskLaterAsynchronously(plugin, () -> {
+                    scheduler.runTaskLaterAsync(() -> {
                         bossBar.removeAll();
                         bossBar.setVisible(false);
                     }, ticks);
@@ -223,6 +223,6 @@ public class ActionUtils {
     }
 
     public void dispatchPlayer(Player p, String cmd) {
-        scheduler.runTaskLater(plugin, () -> p.chat(cmd), 0);
+        scheduler.runTaskLater(p, () -> p.chat(cmd), 0);
     }
 }

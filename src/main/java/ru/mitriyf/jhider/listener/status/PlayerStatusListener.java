@@ -37,7 +37,7 @@ public class PlayerStatusListener implements Listener {
         if (isJoin) {
             e.setJoinMessage(null);
         }
-        if (isMJoin && listenerManager.getJPiratesPassListener() == null) {
+        if (isMJoin) {
             if (player.hasPlayedBefore()) {
                 utils.sendMessage(player, values.getAJoin());
             } else {
@@ -57,7 +57,7 @@ public class PlayerStatusListener implements Listener {
         if (isQuit) {
             e.setQuitMessage(null);
         }
-        if (isMQuit && listenerManager.getJPiratesPassListener() == null) {
+        if (isMQuit) {
             utils.sendMessage(player, values.getAQuit());
         }
     }
@@ -75,7 +75,7 @@ public class PlayerStatusListener implements Listener {
             e.setDeathMessage(null);
         }
         if (isFastDeath) {
-            plugin.getServer().getScheduler().runTaskLater(plugin, () -> entity.spigot().respawn(), 0);
+            plugin.getJHiderScheduler().runTaskLater(entity, () -> entity.spigot().respawn(), 0);
         }
         if (isMDeath) {
             utils.sendMessage(entity, values.getADeath());

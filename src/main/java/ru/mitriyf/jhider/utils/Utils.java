@@ -4,9 +4,8 @@ import lombok.Getter;
 import me.clip.placeholderapi.PlaceholderAPI;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scheduler.BukkitScheduler;
 import ru.mitriyf.jhider.JHider;
+import ru.mitriyf.jhider.compat.abstraction.JHiderScheduler;
 import ru.mitriyf.jhider.utils.actions.Action;
 import ru.mitriyf.jhider.utils.actions.ActionType;
 import ru.mitriyf.jhider.utils.actions.ActionUtils;
@@ -30,7 +29,7 @@ public class Utils {
     private final JHider plugin;
     private final CommonUtils commonUtils;
     private final ActionUtils actionUtils;
-    private final BukkitScheduler scheduler;
+    private final JHiderScheduler scheduler;
     private boolean actionBar = false, bar = false, tit = false;
     private Locale locale;
     private Title title;
@@ -39,7 +38,7 @@ public class Utils {
         this.plugin = plugin;
         values = plugin.getValues();
         logger = plugin.getLogger();
-        scheduler = plugin.getServer().getScheduler();
+        scheduler = plugin.getJHiderScheduler();
         actionUtils = new ActionUtils(this, plugin);
         commonUtils = new CommonUtils(this, plugin);
     }
@@ -68,40 +67,43 @@ public class Utils {
     }
 
     public void sendMessage(CommandSender sender, Map<String, List<Action>> actions) {
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                List<Action> actionList;
-                boolean isPlayer;
-                if (sender instanceof Player) {
-                    actionList = actions.getOrDefault(locale.player((Player) sender), actions.get(""));
-                    isPlayer = true;
-                } else {
-                    actionList = actions.get("");
-                    isPlayer = false;
+        Player player;
+        boolean isPlayer;
+        if (sender instanceof Player) {
+            isPlayer = true;
+            player = (Player) sender;
+        } else {
+            player = null;
+            isPlayer = false;
+        }
+        scheduler.runTaskLater(player, () -> {
+            List<Action> actionList;
+            if (isPlayer) {
+                actionList = actions.getOrDefault(locale.player(player), actions.get(""));
+            } else {
+                actionList = actions.get("");
+            }
+            int delayTicks = 0;
+            for (Action action : actionList) {
+                if (action.getType() == ActionType.DELAY) {
+                    try {
+                        delayTicks += formatInt(action.getContext());
+                    } catch (Exception ignored) {
+                    }
+                    continue;
                 }
-                int delayTicks = 0;
-                for (Action action : actionList) {
-                    if (action.getType() == ActionType.DELAY) {
-                        try {
-                            delayTicks += formatInt(action.getContext());
-                        } catch (Exception ignored) {
-                        }
-                        continue;
-                    }
-                    if (delayTicks > 0) {
-                        plugin.getServer().getScheduler().runTaskLater(plugin, () -> sendMessage(sender, action, isPlayer), delayTicks);
-                    } else {
-                        sendMessage(sender, action, isPlayer);
-                    }
+                if (delayTicks > 0) {
+                    scheduler.runTaskLater(player, () -> sendMessage(sender, player, action, isPlayer), delayTicks);
+                } else {
+                    sendMessage(sender, player, action, isPlayer);
                 }
             }
-        }.runTask(plugin);
+        }, 2L);
     }
 
-    private void sendMessage(CommandSender sender, Action action, boolean isPlayer) {
+    private void sendMessage(CommandSender sender, Player player, Action action, boolean isPlayer) {
         if (isPlayer) {
-            sendPlayer((Player) sender, action);
+            sendPlayer(player, action);
         } else {
             sendSender(sender, action);
         }

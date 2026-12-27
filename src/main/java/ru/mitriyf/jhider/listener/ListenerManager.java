@@ -7,7 +7,6 @@ import ru.mitriyf.jhider.JHider;
 import ru.mitriyf.jhider.listener.achievement.AchievementAwardedListener;
 import ru.mitriyf.jhider.listener.achievement.AdvancementDoneListener;
 import ru.mitriyf.jhider.listener.command.CommandListener;
-import ru.mitriyf.jhider.listener.pass.JPiratesPassListener;
 import ru.mitriyf.jhider.listener.status.PlayerStatusListener;
 import ru.mitriyf.jhider.listener.status.WorldStatusListener;
 import ru.mitriyf.jhider.listener.unknown.UnknownCommandListener;
@@ -24,8 +23,6 @@ public class ListenerManager {
     private AdvancementDoneListener advancementDoneListener;
     private UnknownPreCommandListener unknownPreCommandListener;
     private AchievementAwardedListener achievementAwardedListener;
-    @Setter
-    private JPiratesPassListener jPiratesPassListener;
     @Setter
     private PlayerStatusListener playerStatusListener;
 
@@ -59,10 +56,6 @@ public class ListenerManager {
             if (playerStatusListener == null) {
                 playerStatusListener = new PlayerStatusListener(plugin);
                 manager.registerEvents(playerStatusListener, plugin);
-            }
-            if (values.isJPirates() && jPiratesPassListener == null && manager.getPlugin("JPirates") != null) {
-                jPiratesPassListener = new JPiratesPassListener(plugin);
-                manager.registerEvents(jPiratesPassListener, plugin);
             }
         }
     }

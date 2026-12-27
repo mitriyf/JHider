@@ -5,7 +5,7 @@ import ru.mitriyf.jhider.utils.locales.Locale;
 
 public class Locale13 implements Locale {
     @Override
-    public String player(Player p) {
-        return p.getLocale().toLowerCase();
+    public String player(Player player) {
+        return player.getLocale().toLowerCase();
     }
 }
